@@ -116,17 +116,361 @@ h2{font-size:clamp(30px,6vw,46px)}
 /* letter */
 #letterText{white-space:pre-wrap;text-align:left;min-height:220px;font-size:14px;line-height:1.8}
 
+/* game */
+#arena{position:relative;width:min(560px,100%);height:340px;background:#fff;border:3px solid var(--ink);border-radius:14px;overflow:hidden;touch-action:none}
+#arena .drop{position:absolute;font-size:28px;line-height:1}
+#catcher{position:absolute;bottom:4px;width:70px;height:70px}
+.hud{display:flex;justify-content:space-between;width:min(560px,100%);font-family:var(--display);font-size:22px;color:var(--ink);margin-bottom:8px}
+#gameMsg{position:absolute;inset:0;display:grid;place-items:center;background:rgba(251,250,246,.92);font-family:var(--display);font-size:30px;color:var(--ink);padding:20px}
+#gameMsg small{display:block;font-family:var(--body);font-size:13px;color:var(--ink-deep);margin-top:6px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* --- polish pass: softer depth, clearer hierarchy, better mobile UX --- */
+body{background:linear-gradient(135deg,#b9cdf0,#e8eefa)}
+.screen{padding-left:clamp(16px,4vw,34px);padding-right:clamp(16px,4vw,34px)}
+#intro,#birthday,#menu,.inner{background-image:radial-gradient(rgba(29,58,156,.09) 1px,transparent 1px);background-size:20px 20px}
+#intro{background-color:#dce6f8}
+#birthday{background-color:#fffdf8}
+#menu{background-color:#fffdf8}
+h1{ text-wrap:balance; text-shadow:2px 3px 0 rgba(185,205,240,.65)}
+h2{ text-wrap:balance}
+.pup{filter:drop-shadow(0 5px 0 rgba(29,58,156,.10));overflow:visible}
+.pup.big{width:min(54vw,245px);height:min(54vw,245px)}
+.btn,.tile,.panel,#arena,.meme{box-shadow:0 5px 0 rgba(29,58,156,.16)}
+.btn{min-height:48px;box-shadow:0 4px 0 rgba(29,58,156,.2);transition:transform .16s,box-shadow .16s,background .16s}
+.btn:active,.tile:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(29,58,156,.2)}
+.tile{width:clamp(92px,24vw,118px);height:clamp(100px,25vw,126px);border-radius:18px;background:linear-gradient(150deg,#fff,#f7f9ff)}
+.tile .pup{width:76px;height:76px}
+.tile::after{content:attr(aria-label);position:absolute;bottom:7px;font-size:10px;font-weight:600;letter-spacing:.02em;color:#34416d}
+.tiles{gap:clamp(10px,3vw,18px);max-width:600px}
+.panel{border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 0 rgba(29,58,156,.14)}
+.panel p{line-height:1.8}
+.bubble{min-height:42px;box-shadow:0 2px 0 rgba(29,58,156,.12)}
+.meme{border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 7px 0 rgba(29,58,156,.17)}
+#arena{border-radius:20px;background:linear-gradient(#fdfdff,#edf3ff)}
+#nav{padding-top:10px;box-shadow:0 -5px 18px rgba(22,32,77,.08);backdrop-filter:blur(12px)}
+#nav button{border-radius:14px;min-width:44px;transition:transform .15s,background .15s}
+#nav button.active{box-shadow:0 3px 0 rgba(29,58,156,.2)}
+#closeBtn{box-shadow:0 3px 0 rgba(29,58,156,.18)}
+.hint,.sub{max-width:42ch;line-height:1.6}
+#letterText{min-height:180px}
+@media(max-width:420px){
+  .screen{padding-top:56px;padding-bottom:88px}
+  #nav{gap:4px}
+  #nav button{flex:1 1 0;height:44px;font-size:19px;padding:0 4px}
+  .panel{padding:17px 14px}
+  .meme{width:min(310px,100%)}
+}
+@media(hover:none){
+  .tile:hover,.btn:hover{transform:none}
+}
+
+
+/* snack game styling */
+#arena{background:radial-gradient(circle at 15% 18%,rgba(244,166,184,.18) 0 3px,transparent 4px),linear-gradient(180deg,#fffdfb,#edf3ff)}
+#arena .drop{z-index:2;font-size:32px;filter:drop-shadow(0 3px 2px rgba(22,32,77,.16));user-select:none}
+#catcher{z-index:3}
+#snackPop{position:absolute;z-index:5;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none}
+#snackPop .popword{display:block;white-space:nowrap;padding:7px 13px;border:2px solid #16204d;border-radius:999px;background:#fff4bd;color:#16204d;font-family:var(--display);font-size:clamp(18px,5vw,25px);box-shadow:3px 4px 0 rgba(22,32,77,.18);animation:snack-pop .95s ease-out forwards}
+@keyframes snack-pop{0%{opacity:0;transform:translateY(12px) scale(.55) rotate(-7deg)}18%{opacity:1;transform:translateY(0) scale(1.08) rotate(3deg)}72%{opacity:1;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.94)}}
+#game .hud{gap:8px;flex-wrap:wrap;font-size:clamp(16px,4vw,22px)}
+#game .hud span{background:rgba(255,255,255,.8);border:1.5px solid var(--ink);border-radius:999px;padding:4px 10px}
+#gameMsg{z-index:6}
+
+</style>
+</head>
+<body>
+
+<!-- the icy bear: an original character, reused everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pup" viewBox="0 0 120 120">
+    <g stroke="#29243a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- soft, rounded body -->
+      <path d="M19 112 Q15 91 24 75 Q17 62 20 48 Q23 24 47 19 Q70 8 91 27 Q108 42 101 67 Q112 83 108 112 Z" fill="#fffdfb"/>
+      <!-- fluffy cheeks -->
+      <ellipse cx="29" cy="69" rx="15" ry="17" fill="#fffdfb"/>
+      <ellipse cx="94" cy="69" rx="15" ry="17" fill="#fffdfb"/>
+      <!-- Santa hat -->
+      <path d="M17 42 Q21 15 48 9 Q76 2 101 28 Q108 36 108 51 Q92 40 79 29 Q55 15 35 31 Q24 39 17 48 Z" fill="#c94d57"/>
+      <path d="M17 43 Q35 32 51 31 Q72 27 91 42 Q83 49 66 47 Q43 43 24 55 Q16 53 17 43 Z" fill="#fffdfb"/>
+      <circle cx="105" cy="52" r="9" fill="#fffdfb"/>
+      <!-- face -->
+      <circle cx="43" cy="58" r="3.1" fill="#29243a" stroke="none"/>
+      <circle cx="76" cy="58" r="3.1" fill="#29243a" stroke="none"/>
+      <ellipse cx="60" cy="70" rx="8.5" ry="5.2" fill="#29243a"/>
+      <path d="M43 82 Q60 92 78 82" fill="none"/>
+      <path d="M31 77 Q34 86 42 87 M89 77 Q86 86 78 87" fill="none" stroke-width="2"/>
+      <!-- tiny paws -->
+      <path d="M31 103 Q28 112 39 114 M88 103 Q92 112 81 114" fill="none"/>
+      <!-- blush -->
+      <ellipse cx="30" cy="76" rx="5" ry="3" fill="#f4a6b8" stroke="none" opacity=".7"/>
+      <ellipse cx="90" cy="76" rx="5" ry="3" fill="#f4a6b8" stroke="none" opacity=".7"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- 1. intro -->
+<section class="screen on" id="intro">
+  <div class="deliver">
+    <svg class="pup big"><use href="#pup"/></svg>
+    <span class="prop" aria-hidden="true">🎁</span>
+  </div>
+  <p class="tag">I don't have money, but I have this</p>
+  <button class="btn" data-go="birthday">Open it</button>
+</section>
+
+<!-- 2. birthday -->
+<section class="screen" id="birthday">
+  <div id="confetti" aria-hidden="true"></div>
+  <h1>Happy birthday, <span data-name></span>!</h1>
+  <div class="balloons">
+    <svg class="pup big"><use href="#pup"/></svg>
+    <span class="prop" aria-hidden="true">🎈</span>
+  </div>
+  <button class="btn" data-go="menu">See your gifts</button>
+</section>
+
+<!-- 3. gift menu -->
+<section class="screen" id="menu">
+  <h1>Gifts for you!</h1>
+  <p class="hint">Click each one to open it</p>
+  <div class="tiles">
+    <button class="tile" data-go="letter" aria-label="A little letter"><svg class="pup"><use href="#pup"/></svg><span class="emo">✉️</span><span class="seen">✔</span></button>
+    <button class="tile" data-go="flowers" aria-label="Flowers"><svg class="pup"><use href="#pup"/></svg><span class="emo">💐</span><span class="seen">✔</span></button>
+    <button class="tile" data-go="song" aria-label="Your song"><svg class="pup"><use href="#pup"/></svg><span class="emo">🎧</span><span class="seen">✔</span></button>
+    <button class="tile" data-go="memes" aria-label="Meme break"><svg class="pup"><use href="#pup"/></svg><span class="emo">😂</span><span class="seen">✔</span></button>
+    <button class="tile" data-go="game" aria-label="Mini game"><svg class="pup"><use href="#pup"/></svg><span class="emo">🐟</span><span class="seen">✔</span></button>
+  </div>
+</section>
+
+<!-- letter -->
+<section class="screen inner" id="letter">
+  <div class="panel">
+    <h2>Happy birthday, <span data-name></span>!</h2>
+    <p id="letterText"></p>
+  </div>
+  <button class="btn back" data-go="menu">Back</button>
+</section>
+
+<!-- flowers -->
+<section class="screen inner" id="flowers">
+  <div class="panel">
+    <h2>Flowers for you</h2>
+    <p class="sub">Tap each bubble to pick a flower.</p>
+    <svg class="pup" style="width:120px;height:120px"><use href="#pup"/></svg>
+    <div class="bouquet" id="bouquet" aria-live="polite"></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+  <button class="btn back" data-go="menu">Back</button>
+</section>
+
+<!-- song -->
+<section class="screen inner" id="song">
+  <div class="panel">
+    <h2>This song reminds me of you</h2>
+    <div class="player">
+      <div class="sleeve" aria-hidden="true">🎵</div>
+      <div class="vinyl" id="vinyl"></div>
+    </div>
+    <div class="song-name" id="songName"></div>
+    <div class="song-by" id="songBy"></div>
+    <p class="song-by">Tap the Reel below and press play to hear the music 🎶</p>
+    <div class="reel-wrap" style="width:100%;max-width:360px;margin:16px auto;overflow:hidden;border-radius:16px;background:#fff">
+      <iframe title="Birthday song from Instagram Reel" src="https://www.instagram.com/reel/Dc_KJ17sgS_/embed" width="100%" height="480" frameborder="0" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" style="border:0;display:block"></iframe>
+    </div>
+    <div class="row">
+      <a class="btn" href="https://www.instagram.com/reel/Dc_KJ17sgS_/" target="_blank" rel="noopener" style="text-decoration:none">Open music on Instagram ↗</a>
+    </div>
+    <audio id="audio" preload="none"></audio>
+  </div>
+  <button class="btn back" data-go="menu">Back</button>
+</section>
+
+<!-- memes -->
+<section class="screen inner" id="memes">
+  <div class="panel">
+    <h2>Meme time</h2>
+    <p class="sub">Tap the meme for the next one.</p>
+    <button class="meme" id="meme" type="button" aria-label="Show next birthday meme">
+      <img id="mImg" alt="">
+      <span class="mt" id="mTop"></span>
+      <svg class="pup"><use href="#pup"/></svg>
+      <span class="react" id="mEmo" aria-hidden="true"></span>
+      <span class="mb" id="mBot"></span>
+    </button>
+    <p class="sub" id="mCount" aria-live="polite"></p>
+     <button class="btn" id="shareMemeBtn" type="button">Copy meme text</button>
+     <p class="sub" id="shareStatus" aria-live="polite"></p>
+  </div>
+  <button class="btn back" data-go="menu">Back</button>
+</section>
+
+<!-- game -->
+<section class="screen inner" id="game">
+  <div class="hud"><span>🍬 Treats: <b id="score">0</b></span><span>🔥 Combo: <b id="combo">0</b></span><span>⏱️ <b id="time">30</b></span></div>
+  <div id="arena">
+    <div id="snackPop" aria-live="polite"></div>
+     <svg class="pup" id="catcher"><use href="#pup"/></svg>
+    <div id="gameMsg"><div>Catch the treats!<small>Drag, swipe, or use the arrow keys.</small><button class="btn" id="startBtn">Start</button></div></div>
+  </div>
+  <button class="btn back" data-go="menu">Back</button>
+</section>
+
+<button id="closeBtn" data-go="menu" aria-label="Close and go back to gifts">✕</button>
+<nav id="nav" aria-label="Gifts">
+  <button data-go="menu" aria-label="All gifts" title="All gifts">🏠</button>
+  <button data-go="letter" aria-label="Letter" title="Letter">✉️</button>
+  <button data-go="flowers" aria-label="Flowers" title="Flowers">💐</button>
+  <button data-go="song" aria-label="Song" title="Song">🎧</button>
+  <button data-go="memes" aria-label="Meme break" title="Memes">😂</button>
+  <button data-go="game" aria-label="Game" title="Game">🐟</button>
+</nav>
+
+<script>
+/* ============ EDIT THIS PART ============ */
+const CONFIG = {
+  name: "Ishita (Sunny)",
+  mascot: "Ice",
+  letter: "Happy birthday! I don't have money, so I made you this instead.\n\nThank you for being the cousin who gets my jokes, covers for me, and makes every family event ten times better.\n\nI hope this year brings you everything you're wishing for. Whatever happens, I've got your back.\n\nYour cousin",
+  reasons: [
+    "Always having my back",
+    "Your terrible, wonderful jokes",
+    "Making me laugh when I shouldn't",
+    "Every family event with you",
+    "Being the best cousin ever"
+  ],
+  song: { title: "Song name", artist: "Artist", url: "", audio: "" },   // url = Spotify/YouTube link, audio = path to an mp3
+  // To add your own meme picture (cat, bear, anything): put the image file in the same folder, then add
+  // { img: "cat1.jpg", top: "text on top", bottom: "text at bottom" }   (top/bottom can be "")
+  memes: [
+    { top: "Me: I don't have money", bottom: "Also me: here's a website", emo: "😎" },
+    { top: "Cake exists", bottom: "Me: say no more", emo: "🎂" },
+    { top: "Turning a year older", bottom: "Still no idea what I'm doing", emo: "💀" },
+    { top: "When the family dinner starts", bottom: "Nobody is related, only food matters", emo: "🍕" },
+    { top: "Cousin birthday rule", bottom: "Roasting is free, gifts are optional", emo: "🔥" },
+    { top: "Birthday person after getting a website", bottom: "Not bad, Ice, not bad", emo: "🥲" },
+    { top: "Me trying to act normal", bottom: "When the cake arrives", emo: "👀" },
+    { top: "Today's schedule", bottom: "Eat cake. Repeat. No questions.", emo: "🍰" },
+    { top: "A year older?", bottom: "Nah, just a software update", emo: "✨" },
+    { top: "Me: I made you a whole website", bottom: "Also me: please accept this as my gift", emo: "🫡" }
+  ]
+};
+/* ======================================== */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+$$('[data-name]').forEach(e => e.textContent = CONFIG.name);
+$$('[data-mascot]').forEach(e => e.textContent = CONFIG.mascot);
+
+let current = 'intro';
+function go(id){
+  if (!document.getElementById(id)) return;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (current === 'game' && id !== 'game') stopGame();
+  if (current === 'song' && id !== 'song') pauseSong();
+  const tile = $(`.tile[data-go="${current}"]`);
+  if (tile) tile.classList.add('done');
+  current = id;
+  $('#nav').classList.toggle('show', id !== 'intro');
+  $('#closeBtn').classList.toggle('show', !['intro','birthday','menu'].includes(id));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  $('.screen.on').scrollTop = 0;
+  if (id === 'birthday') confetti();
+  if (id === 'letter') typeLetter();
+  if (id === 'memes'){ mi = 0; showMeme(0); }
+  if (id === 'game') resetGame();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if (t) go(t.dataset.go);
+});
+
+/* confetti */
+function confetti(){
+  const box = $('#confetti'); box.innerHTML = '';
+  const colors = ['#f4a6b8','#f6d97a','#a9dcc6','#b9cdf0','#f2a88a'];
+  for (let i = 0; i < 46; i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (3 + Math.random() * 3) + 's';
+    p.style.animationDelay = (Math.random() * 2) + 's';
+    box.appendChild(p);
+  }
+}
+
+/* letter: typewriter, click the page to skip */
+let typer;
+function typeLetter(){
+  clearInterval(typer);
+  const el = $('#letterText'), full = CONFIG.letter; let i = 0;
+  el.textContent = '';
+  typer = setInterval(() => {
+    el.textContent = full.slice(0, ++i);
+    if (i >= full.length) clearInterval(typer);
+  }, 32);
+  el.onclick = () => { clearInterval(typer); el.textContent = full; };
+}
+
+/* flowers */
+const flowerEmoji = ['🌼','🌷','🌸','🌻','🌹'];
+(function(){
+  const wrap = $('#bubbles');
+  CONFIG.reasons.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'bubble'; b.textContent = 'Tap me';
+    b.onclick = () => {
+      if (b.classList.contains('open')) return;
+      b.classList.add('open'); b.textContent = r;
+      $('#bouquet').append(flowerEmoji[i % flowerEmoji.length]);
+    };
+    wrap.appendChild(b);
+  });
+})();
+
+/* song */
+const audio = $('#audio'), vinyl = $('#vinyl');
+$('#songName').textContent = CONFIG.song.title;
+$('#songBy').textContent = CONFIG.song.artist;
+if (CONFIG.song.url){ const a = $('#songLink'); a.href = CONFIG.song.url; a.style.display = ''; }
+if (CONFIG.song.audio) audio.src = CONFIG.song.audio;
+function pauseSong(){ vinyl.classList.remove('spin'); audio.pause(); }
+
+/* memes */
+let mi = 0;
+function showMeme(i){
+  const m = CONFIG.memes[i];
+  const el0 = $('#meme'); el0.classList.toggle('hasimg', !!m.img); if (m.img) $('#mImg').src = m.img;
+  $('#mTop').textContent = m.top; $('#mBot').textContent = m.bottom; $('#mEmo').textContent = m.emo || '';
+  $('#mCount').textContent = `Meme ${i + 1} of ${CONFIG.memes.length} · tap for another`;
+  const shareBtn = $('#shareMemeBtn');
+  if (shareBtn) shareBtn.onclick = async () => {
+    const text = `${m.top}\n${m.bottom}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      $('#shareStatus').textContent = 'Copied! Send it to the birthday legend 🎉';
+    } catch {
+      $('#shareStatus').textContent = text;
+    }
+  };
+  const el = $('#meme'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+$('#meme').onclick = () => { mi = (mi + 1) % CONFIG.memes.length; showMeme(mi); };
+
 /* snack-catching game */
 let raf, spawner, clock, running = false, score = 0, left = 30, combo = 0, drops = [], px = 0;
 const arena = $('#arena'), catcher = $('#catcher');
 const snacks = [
-  {emoji:'🍰', name:'cake', pts:5, words:['CAKE MIL GAYA! 🎂','Cake lover spotted!','BIRTHDAY BHOOKKAD!']},
-  {emoji:'🍫', name:'chocolate', pts:4, words:['Choco-holic! 🍫','Chocolate pe toot pada!','Certified foodie!']},
-  {emoji:'🍕', name:'pizza', pts:3, words:['PIZZA PARTY! 🍕','Full foodie mode!','Pet pooja time!']},
-  {emoji:'🍩', name:'donut', pts:2, words:['Donut worry, be happy!','Sweet tooth alert! 🍩','Oho, foodie!']},
-  {emoji:'🍟', name:'fries', pts:2, words:['FRIES BEFORE GUYS! 🍟','Snack attack!','Bhukkad pro max!']},
-  {emoji:'🧁', name:'cupcake', pts:3, words:['Cupcake cutie! 🧁','Sugar rush!','Mithai monster!']},
-  {emoji:'🍪', name:'cookie', pts:2, words:['Cookie chor! 🍪','Khaate jao!','Snack champion!']}
+  {emoji:'🍰', pts:5, words:['CAKE MIL GAYA! 🎂','Cake lover spotted!','BIRTHDAY BHOOKKAD!']},
+  {emoji:'🍫', pts:4, words:['Choco-holic! 🍫','Chocolate pe toot pada!','Certified foodie!']},
+  {emoji:'🍕', pts:3, words:['PIZZA PARTY! 🍕','Full foodie mode!','Pet pooja time!']},
+  {emoji:'🍩', pts:2, words:['Donut worry, be happy!','Sweet tooth alert! 🍩','Oho, foodie!']},
+  {emoji:'🍟', pts:2, words:['FRIES BEFORE GUYS! 🍟','Snack attack!','Bhukkad pro max!']},
+  {emoji:'🧁', pts:3, words:['Cupcake cutie! 🧁','Sugar rush!','Mithai monster!']},
+  {emoji:'🍪', pts:2, words:['Cookie chor! 🍪','Khaate jao!','Snack champion!']}
 ];
 const comboWords = ['BHOOKKAD! 🤣','FOODIE PRO MAX!','RUKNA MAT!','PET POOJA!','KHAATE RAHO!'];
 function setX(x){
@@ -142,7 +486,7 @@ function showSnackPopup(word, x){
   bubble.style.position = 'absolute';
   bubble.style.left = `${Math.max(-arena.clientWidth/2 + 75, Math.min(arena.clientWidth/2 - 75, x - arena.clientWidth/2))}px`;
   layer.appendChild(bubble);
-  setTimeout(() => bubble.remove(), 950);
+  setTimeout(() => bubble.remove(), 1000);
 }
 arena.addEventListener('pointermove', e => {
   if (e.pointerType === 'touch' && e.buttons === 0) return;
@@ -207,8 +551,10 @@ function loop(){
       combo++;
       $('#score').textContent = score;
       $('#combo').textContent = combo;
-      const word = d.snack.words[Math.floor(Math.random()*d.snack.words.length)];
-      showSnackPopup(combo > 0 && combo % 4 === 0 ? comboWords[Math.floor(Math.random()*comboWords.length)] : word, d.x + 16);
+      const word = combo > 0 && combo % 4 === 0
+        ? comboWords[Math.floor(Math.random()*comboWords.length)]
+        : d.snack.words[Math.floor(Math.random()*d.snack.words.length)];
+      showSnackPopup(word, d.x + 16);
       d.el.remove();
       return false;
     }
